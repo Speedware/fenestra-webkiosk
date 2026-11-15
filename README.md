@@ -35,13 +35,26 @@ cp config/includes.chroot/etc/kiosk/kiosk.conf.default.example \
 ```ini
 KIOSK_URL="https://example.com"
 REFRESH_INTERVAL_MINUTES=10
+SCREEN_ORIENTATION="normal"
 UPTIME_KUMA_PUSH_URL="https://kuma.example.com/api/push/<token>?status=up&msg=OK&ping="
 UPTIME_KUMA_PUSH_INTERVAL_SECONDS=60
 ```
 
 `UPTIME_KUMA_PUSH_URL` — это ссылка Push-монитора целиком, как её показывает Uptime Kuma (со всеми query-параметрами). Интервал push-монитора в самой Uptime Kuma должен быть больше `UPTIME_KUMA_PUSH_INTERVAL_SECONDS`, иначе
 будут ложные срабатывания "down".
-После первой загрузки киоска конфиг можно менять прямо на устройстве — `/etc/kiosk/kiosk.conf` лежит на persistent-разделе и правки переживают перезагрузку (`sudo systemctl restart kiosk.service kiosk-heartbeat.service kiosk-idle-watchdog.service`).
+
+`SCREEN_ORIENTATION` — поворот экрана, 4 положения:
+
+- `normal` — горизонтально (по умолчанию);
+- `left` — вертикально, поворот на 90° против часовой;
+- `right` — вертикально, поворот на 90° по часовой;
+- `inverted` — горизонтально, перевёрнуто на 180°.
+
+Применяется через `xrandr --rotate` при каждом старте X. Если на экране есть
+тач (устройство с "touch" в названии в `xinput list`), координаты тача
+автоматически подстраиваются под тот же поворот.
+
+После первой загрузки киоска конфиг можно менять прямо на устройстве — `/etc/kiosk/kiosk.conf` лежит на persistent-разделе и правки переживают перезагрузку (`sudo systemctl restart kiosk.service`).
 
 ## Сборка образа
 

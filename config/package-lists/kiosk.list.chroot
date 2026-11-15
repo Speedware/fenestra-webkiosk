@@ -6,6 +6,7 @@ xinit
 openbox
 xdotool
 x11-xserver-utils
+xinput
 unclutter
 xprintidle
 curl

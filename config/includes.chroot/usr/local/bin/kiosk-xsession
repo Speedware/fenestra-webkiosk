@@ -12,6 +12,24 @@ CONF=/etc/kiosk/kiosk.conf
 [ -f "$CONF" ] || CONF=/etc/kiosk/kiosk.conf.default
 . "$CONF"
 
+case "${SCREEN_ORIENTATION:-normal}" in
+left | right | inverted) ROTATE="$SCREEN_ORIENTATION" ;;
+*) ROTATE="normal" ;;
+esac
+
+OUTPUT=$(xrandr --query | awk '/ connected/{print $1; exit}')
+[ -n "$OUTPUT" ] && xrandr --output "$OUTPUT" --rotate "$ROTATE"
+
+case "$ROTATE" in
+left) MATRIX="0 -1 1 1 0 0 0 0 1" ;;
+right) MATRIX="0 1 0 -1 0 1 0 0 1" ;;
+inverted) MATRIX="-1 0 1 0 -1 1 0 0 1" ;;
+*) MATRIX="1 0 0 0 1 0 0 0 1" ;;
+esac
+xinput list --name-only 2>/dev/null | grep -i touch | while read -r DEV; do
+	xinput set-prop "$DEV" "Coordinate Transformation Matrix" $MATRIX 2>/dev/null
+done
+
 mkdir -p /home/kiosk/.chromium-kiosk
 
 exec chromium \
