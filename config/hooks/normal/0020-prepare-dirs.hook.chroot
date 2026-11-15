@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+
+mkdir -p /etc/kiosk /var/log/kiosk /run/kiosk
+chown kiosk:kiosk /var/log/kiosk /run/kiosk

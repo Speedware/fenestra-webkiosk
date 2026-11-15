@@ -1,0 +1,13 @@
+[Unit]
+Description=Kiosk persistence partition auto-setup
+DefaultDependencies=no
+After=local-fs.target
+Before=kiosk-config-init.service kiosk.service kiosk-idle-watchdog.service kiosk-heartbeat.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/kiosk-persistence-setup.sh
+
+[Install]
+WantedBy=multi-user.target

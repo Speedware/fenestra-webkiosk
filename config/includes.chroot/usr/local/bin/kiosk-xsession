@@ -1,0 +1,31 @@
+#!/bin/bash
+export LANG=C.UTF-8
+
+xset s off
+xset -dpms
+xset s noblank
+unclutter -idle 0.5 -root &
+openbox-session &
+sleep 2
+
+CONF=/etc/kiosk/kiosk.conf
+[ -f "$CONF" ] || CONF=/etc/kiosk/kiosk.conf.default
+. "$CONF"
+
+mkdir -p /home/kiosk/.chromium-kiosk
+
+exec chromium \
+	--kiosk \
+	--app="${KIOSK_URL}" \
+	--user-data-dir=/home/kiosk/.chromium-kiosk \
+	--noerrdialogs \
+	--disable-infobars \
+	--disable-session-crashed-bubble \
+	--disable-translate \
+	--no-first-run \
+	--fast \
+	--fast-start \
+	--disable-pinch \
+	--overscroll-history-navigation=0 \
+	--autoplay-policy=no-user-gesture-required \
+	--check-for-update-interval=31536000

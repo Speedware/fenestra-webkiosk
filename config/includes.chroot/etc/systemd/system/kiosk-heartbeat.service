@@ -1,0 +1,14 @@
+[Unit]
+Description=Kiosk Uptime Kuma heartbeat pusher
+After=network-online.target kiosk-config-init.service
+Wants=network-online.target
+Requires=kiosk-config-init.service
+
+[Service]
+User=kiosk
+ExecStart=/usr/local/bin/kiosk-heartbeat.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

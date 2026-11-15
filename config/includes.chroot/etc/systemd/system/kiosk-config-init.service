@@ -1,0 +1,14 @@
+[Unit]
+Description=Kiosk config initialization
+DefaultDependencies=no
+After=kiosk-persistence-setup.service
+Before=kiosk.service kiosk-idle-watchdog.service kiosk-heartbeat.service
+ConditionPathExists=!/etc/kiosk/kiosk.conf
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/cp /etc/kiosk/kiosk.conf.default /etc/kiosk/kiosk.conf
+
+[Install]
+WantedBy=multi-user.target

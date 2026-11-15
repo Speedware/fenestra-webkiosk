@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+systemctl enable kiosk-persistence-setup.service
+systemctl enable kiosk-config-init.service
+systemctl enable kiosk.service
+systemctl enable kiosk-idle-watchdog.service
+systemctl enable kiosk-heartbeat.service
+systemctl set-default multi-user.target
