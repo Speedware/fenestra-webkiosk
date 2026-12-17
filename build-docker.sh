@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 
 docker build --platform linux/amd64 -t fenestra-webkiosk-builder .
-docker run --rm -it --privileged --platform linux/amd64 \
+docker run --rm --privileged --platform linux/amd64 \
 	-v "$PWD":/src \
 	fenestra-webkiosk-builder \
 	sh -c '
