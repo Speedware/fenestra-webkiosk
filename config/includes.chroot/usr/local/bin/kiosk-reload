@@ -1,7 +1,3 @@
 #!/bin/bash
-WIN=$(xdotool search --class "hromium" | head -n1)
-if [ -n "$WIN" ]; then
-	xdotool key --window "$WIN" F5
-	exit 0
-fi
-exit 1
+pkill -u kiosk -f "chromium.*--app=" 2>/dev/null
+exit 0

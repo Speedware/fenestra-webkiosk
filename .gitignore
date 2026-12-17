@@ -14,6 +14,7 @@
 !/config/hooks/normal/0010-create-kiosk-user.hook.chroot
 !/config/hooks/normal/0020-prepare-dirs.hook.chroot
 !/config/hooks/normal/0030-enable-services.hook.chroot
+!/config/hooks/normal/0040-set-plymouth-theme.hook.chroot
 /config/includes.chroot/etc/kiosk/kiosk.conf.default
 *.iso
 *.img

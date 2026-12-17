@@ -32,18 +32,22 @@ done
 
 mkdir -p /home/kiosk/.chromium-kiosk
 
-exec chromium \
-	--kiosk \
-	--app="${KIOSK_URL}" \
-	--user-data-dir=/home/kiosk/.chromium-kiosk \
-	--noerrdialogs \
-	--disable-infobars \
-	--disable-session-crashed-bubble \
-	--disable-translate \
-	--no-first-run \
-	--fast \
-	--fast-start \
-	--disable-pinch \
-	--overscroll-history-navigation=0 \
-	--autoplay-policy=no-user-gesture-required \
-	--check-for-update-interval=31536000
+while true; do
+	. "$CONF" 2>/dev/null
+	chromium \
+		--kiosk \
+		--app="${KIOSK_URL}" \
+		--user-data-dir=/home/kiosk/.chromium-kiosk \
+		--noerrdialogs \
+		--disable-infobars \
+		--disable-session-crashed-bubble \
+		--disable-translate \
+		--no-first-run \
+		--fast \
+		--fast-start \
+		--disable-pinch \
+		--overscroll-history-navigation=0 \
+		--autoplay-policy=no-user-gesture-required \
+		--check-for-update-interval=31536000
+	sleep 1
+done

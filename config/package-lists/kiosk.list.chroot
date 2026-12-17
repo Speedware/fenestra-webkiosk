@@ -4,7 +4,6 @@ xserver-xorg-video-all
 xserver-xorg-input-all
 xinit
 openbox
-xdotool
 x11-xserver-utils
 xinput
 unclutter
@@ -16,6 +15,10 @@ dbus-x11
 network-manager
 parted
 e2fsprogs
+whiptail
+console-setup
+plymouth
+plymouth-themes
 firmware-linux
 firmware-misc-nonfree
 firmware-realtek

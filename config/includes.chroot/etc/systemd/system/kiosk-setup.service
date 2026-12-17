@@ -1,0 +1,20 @@
+[Unit]
+Description=Fenestra kiosk setup wizard
+ConditionKernelCommandLine=fenestra.setup
+After=kiosk-config-init.service getty@tty1.service
+Before=kiosk.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+ExecStartPre=-/usr/bin/plymouth quit
+ExecStart=/usr/local/bin/fenestra-setup.sh
+
+[Install]
+WantedBy=multi-user.target

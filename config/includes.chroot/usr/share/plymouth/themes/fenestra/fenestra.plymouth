@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Fenestra
+Description=Fenestra web kiosk boot splash with progress bar
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/fenestra
+ScriptFile=/usr/share/plymouth/themes/fenestra/fenestra.script

@@ -9,5 +9,4 @@ lb config noauto \
 	--apt-indices false \
 	--memtest none \
 	--win32-loader false \
-	--bootappend-live "boot=live components quiet persistence" \
 	"${@}"

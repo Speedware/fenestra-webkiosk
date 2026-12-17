@@ -3,6 +3,7 @@ set -e
 
 systemctl enable kiosk-persistence-setup.service
 systemctl enable kiosk-config-init.service
+systemctl enable kiosk-setup.service
 systemctl enable kiosk.service
 systemctl enable kiosk-idle-watchdog.service
 systemctl enable kiosk-heartbeat.service
