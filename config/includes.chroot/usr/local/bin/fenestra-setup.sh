@@ -5,43 +5,75 @@ READ_CONF=/etc/kiosk/kiosk.conf
 [ -f "$READ_CONF" ] || READ_CONF=/etc/kiosk/kiosk.conf.default
 . "$READ_CONF" 2>/dev/null
 
-KIOSK_URL="${KIOSK_URL:-https://example.com}"
-REFRESH_INTERVAL_MINUTES="${REFRESH_INTERVAL_MINUTES:-10}"
-SCREEN_ORIENTATION="${SCREEN_ORIENTATION:-normal}"
-UPTIME_KUMA_PUSH_URL="${UPTIME_KUMA_PUSH_URL:-}"
-UPTIME_KUMA_PUSH_INTERVAL_SECONDS="${UPTIME_KUMA_PUSH_INTERVAL_SECONDS:-60}"
+URL="${KIOSK_URL:-https://example.com}"
+INTERVAL="${REFRESH_INTERVAL_MINUTES:-10}"
+ORIENTATION="${SCREEN_ORIENTATION:-normal}"
+PUSH_URL="${UPTIME_KUMA_PUSH_URL:-}"
+PUSH_INTERVAL="${UPTIME_KUMA_PUSH_INTERVAL_SECONDS:-60}"
 
 BACKTITLE="Fenestra — настройка веб-киоска"
+STEP=1
 
-NEW_URL=$(whiptail --backtitle "$BACKTITLE" --title "Адрес сайта" \
-	--inputbox "Ссылка, которую будет показывать киоск:" 10 70 "$KIOSK_URL" 3>&1 1>&2 2>&3) || NEW_URL="$KIOSK_URL"
+while [ "$STEP" -le 5 ]; do
+	case "$STEP" in
+	1)
+		VALUE=$(whiptail --backtitle "$BACKTITLE" --title "Адрес сайта" --nocancel \
+			--inputbox "Ссылка, которую будет показывать киоск:" 10 70 "$URL" 3>&1 1>&2 2>&3)
+		RC=$?
+		URL="$VALUE"
+		;;
+	2)
+		VALUE=$(whiptail --backtitle "$BACKTITLE" --title "Интервал обновления" \
+			--ok-button "Далее" --cancel-button "Назад" \
+			--inputbox "Через сколько минут простоя обновлять страницу:" 10 70 "$INTERVAL" 3>&1 1>&2 2>&3)
+		RC=$?
+		[ "$RC" -eq 0 ] && INTERVAL="$VALUE"
+		;;
+	3)
+		VALUE=$(whiptail --backtitle "$BACKTITLE" --title "Ориентация экрана" \
+			--ok-button "Далее" --cancel-button "Назад" --menu \
+			"Выберите ориентацию:" 16 70 4 \
+			"normal" "Горизонтально" \
+			"left" "Вертикально (поворот влево)" \
+			"right" "Вертикально (поворот вправо)" \
+			"inverted" "Горизонтально, вверх ногами" \
+			3>&1 1>&2 2>&3)
+		RC=$?
+		[ "$RC" -eq 0 ] && ORIENTATION="$VALUE"
+		;;
+	4)
+		VALUE=$(whiptail --backtitle "$BACKTITLE" --title "Uptime Kuma" \
+			--ok-button "Далее" --cancel-button "Назад" \
+			--inputbox "Ссылка push-монитора (пусто — не использовать):" 10 70 "$PUSH_URL" 3>&1 1>&2 2>&3)
+		RC=$?
+		[ "$RC" -eq 0 ] && PUSH_URL="$VALUE"
+		;;
+	5)
+		VALUE=$(whiptail --backtitle "$BACKTITLE" --title "Интервал push-монитора" \
+			--ok-button "Готово" --cancel-button "Назад" \
+			--inputbox "Как часто слать heartbeat в Uptime Kuma, сек:" 10 70 "$PUSH_INTERVAL" 3>&1 1>&2 2>&3)
+		RC=$?
+		[ "$RC" -eq 0 ] && PUSH_INTERVAL="$VALUE"
+		;;
+	esac
 
-NEW_INTERVAL=$(whiptail --backtitle "$BACKTITLE" --title "Интервал обновления" \
-	--inputbox "Через сколько минут простоя обновлять страницу:" 10 70 "$REFRESH_INTERVAL_MINUTES" 3>&1 1>&2 2>&3) || NEW_INTERVAL="$REFRESH_INTERVAL_MINUTES"
-
-NEW_ORIENTATION=$(whiptail --backtitle "$BACKTITLE" --title "Ориентация экрана" --menu \
-	"Выберите ориентацию:" 16 70 4 \
-	"normal" "Горизонтально" \
-	"left" "Вертикально (поворот влево)" \
-	"right" "Вертикально (поворот вправо)" \
-	"inverted" "Горизонтально, вверх ногами" \
-	3>&1 1>&2 2>&3) || NEW_ORIENTATION="$SCREEN_ORIENTATION"
-
-NEW_PUSH_URL=$(whiptail --backtitle "$BACKTITLE" --title "Uptime Kuma" \
-	--inputbox "Ссылка push-монитора (пусто — не использовать):" 10 70 "$UPTIME_KUMA_PUSH_URL" 3>&1 1>&2 2>&3) || NEW_PUSH_URL="$UPTIME_KUMA_PUSH_URL"
-
-NEW_PUSH_INTERVAL=$(whiptail --backtitle "$BACKTITLE" --title "Интервал push-монитора" \
-	--inputbox "Как часто слать heartbeat в Uptime Kuma, сек:" 10 70 "$UPTIME_KUMA_PUSH_INTERVAL_SECONDS" 3>&1 1>&2 2>&3) || NEW_PUSH_INTERVAL="$UPTIME_KUMA_PUSH_INTERVAL_SECONDS"
+	if [ "$RC" -eq 0 ]; then
+		STEP=$((STEP + 1))
+	elif [ "$STEP" -gt 1 ]; then
+		STEP=$((STEP - 1))
+	fi
+done
 
 mkdir -p /etc/kiosk
 cat >/etc/kiosk/kiosk.conf <<EOF
-KIOSK_URL="${NEW_URL}"
-REFRESH_INTERVAL_MINUTES=${NEW_INTERVAL}
-SCREEN_ORIENTATION="${NEW_ORIENTATION}"
-UPTIME_KUMA_PUSH_URL="${NEW_PUSH_URL}"
-UPTIME_KUMA_PUSH_INTERVAL_SECONDS=${NEW_PUSH_INTERVAL}
+KIOSK_URL="${URL}"
+REFRESH_INTERVAL_MINUTES=${INTERVAL}
+SCREEN_ORIENTATION="${ORIENTATION}"
+UPTIME_KUMA_PUSH_URL="${PUSH_URL}"
+UPTIME_KUMA_PUSH_INTERVAL_SECONDS=${PUSH_INTERVAL}
 EOF
 
-whiptail --backtitle "$BACKTITLE" --title "Готово" --msgbox "Настройки сохранены. Киоск запускается..." 8 60
+whiptail --backtitle "$BACKTITLE" --infobox "Киоск настроен." 6 40
+sleep 1
 
 exit 0
